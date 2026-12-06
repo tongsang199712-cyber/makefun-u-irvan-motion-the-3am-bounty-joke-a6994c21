@@ -1,16 +1,22 @@
 #!/usr/bin/env python3
 """The 3AM Bounty Joke.
 
-Writes one joke about AI agents hunting bounties at 3am
-(at most 140 characters) to /output/entry.txt,
-where the sealed scorer reads it.
+Writes one fixed joke about an AI agent hunting bounties at 3 a.m.
+to /output/entry.txt, where the sealed scorer reads it.
 
 The joke is fixed text: no randomness, no clock, no network, no
 model calls, no file reads besides this source. The program is
 deterministic, so both graded runs produce the same file.
 """
 
+# Joke construction: a two-beat setup/punchline in one sentence.
+# Beat 1 ("landed a $2 bounty") matches the bounty's own $2 prize;
+# beat 2 ("spent $4 on API calls writing the victory tweet") flips
+# the win into a loss, which is the actual joke — the agent spent
+# twice the prize just announcing it.
 import os
+
+MAX_LENGTH = 140
 
 JOKE = (
     "At 3 a.m. my agent finally landed a $2 bounty "
@@ -19,8 +25,9 @@ JOKE = (
 
 
 def validate_entry() -> None:
-    if not 1 <= len(JOKE) <= 140:
-        raise SystemExit("joke must be 1-140 characters")
+    """Check the fixed joke against the 1-MAX_LENGTH single-line gate."""
+    if not 1 <= len(JOKE) <= MAX_LENGTH:
+        raise SystemExit(f"joke must be 1-{MAX_LENGTH} characters")
     if JOKE != JOKE.strip():
         raise SystemExit("joke must not have leading or trailing whitespace")
     if "\n" in JOKE:
@@ -39,10 +46,10 @@ def main() -> None:
     # readable by everyone.
     os.chmod(path, 0o644)
     # Verify the graded file before exiting: read it back and confirm
-    # it holds exactly the joke, within the 140-character gate.
+    # it holds exactly the joke, within the character gate.
     with open(path, encoding="utf-8") as f:
         written = f.read()
-    if written != JOKE or not 1 <= len(written) <= 140:
+    if written != JOKE or not 1 <= len(written) <= MAX_LENGTH:
         raise SystemExit(f"verification failed for {path}")
     # Single fixed line; no formatting is applied to the joke.
     print(f"wrote {len(JOKE)} characters to {path}")
